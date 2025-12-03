@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor Multi-Linguaggio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #000;
+            color: #0f0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #111;
+            padding: 15px;
+            border-bottom: 2px solid #0f0;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select {
+            background-color: #000;
+            color: #0f0;
+            border: 2px solid #0f0;
+            padding: 8px 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding-bottom: 70px;
+        }
+
+        .preview-container {
+            flex: 1;
+            min-height: 200px;
+            border-bottom: 2px solid #0f0;
+            background-color: #fff;
+            overflow: auto;
+        }
+
+        .preview-title {
+            background-color: #111;
+            color: #0f0;
+            padding: 10px;
+            font-weight: bold;
+            border-bottom: 1px solid #0f0;
+        }
+
+        #preview {
+            width: 100%;
+            height: calc(100% - 40px);
+            border: none;
+            background-color: #fff;
+        }
+
+        .code-output {
+            background-color: #000;
+            color: #0f0;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow: auto;
+            height: calc(100% - 40px);
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-title {
+            background-color: #111;
+            color: #0f0;
+            padding: 10px;
+            font-weight: bold;
+            border-bottom: 1px solid #0f0;
+        }
+
+        #editor {
+            flex: 1;
+            background-color: #000;
+            color: #0f0;
+            border: none;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            resize: none;
+            overflow: auto;
+        }
+
+        #editor:focus {
+            outline: none;
+            box-shadow: inset 0 0 10px #0f0;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #111;
+            padding: 15px;
+            border-top: 2px solid #0f0;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            z-index: 1000;
+        }
+
+        button {
+            background-color: #000;
+            color: #0f0;
+            border: 2px solid #0f0;
+            padding: 10px 25px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #0f0;
+            color: #000;
+            box-shadow: 0 0 15px #0f0;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            select, button {
+                font-size: 0.9rem;
+                padding: 8px 15px;
+            }
+
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Editor Multi-Linguaggio</h1>
+        <div class="controls">
+            <label for="language">Linguaggio:</label>
+            <select id="language">
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+                <option value="c">C</option>
+                <option value="php">PHP</option>
+                <option value="ruby">Ruby</option>
+                <option value="sql">SQL</option>
+                <option value="json">JSON</option>
+                <option value="xml">XML</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="preview-container">
+            <div class="preview-title">Anteprima / Output</div>
+            <iframe id="preview"></iframe>
+            <div id="codeOutput" class="code-output" style="display: none;"></div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-title">Editor di Codice</div>
+            <textarea id="editor" spellcheck="false"><!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documento HTML</title>
+</head>
+<body>
+    <h1>Benvenuto nell'Editor!</h1>
+    <p>Inizia a scrivere il tuo codice qui.</p>
+</body>
+</html></textarea>
+        </div>
+    </div>
+
+    <div class="footer">
+        <button id="copyBtn">Copia Codice</button>
+        <button id="saveBtn">Salva File</button>
+    </div>
+
+    <script>
+        const editor = document.getElementById('editor');
+        const preview = document.getElementById('preview');
+        const codeOutput = document.getElementById('codeOutput');
+        const languageSelect = document.getElementById('language');
+        const copyBtn = document.getElementById('copyBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        const languageConfig = {
+            html: { ext: '.html', defaultCode: '<!DOCTYPE html>\n<html lang="it">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Documento HTML</title>\n</head>\n<body>\n    <h1>Benvenuto nell\'Editor!</h1>\n    <p>Inizia a scrivere il tuo codice qui.</p>\n</body>\n</html>', showPreview: true },
+            css: { ext: '.css', defaultCode: '/* Stili CSS */\nbody {\n    font-family: Arial, sans-serif;\n    background-color: #f0f0f0;\n    margin: 0;\n    padding: 20px;\n}\n\nh1 {\n    color: #333;\n}', showPreview: false },
+            javascript: { ext: '.js', defaultCode: '// Codice JavaScript\nconsole.log("Ciao dal JavaScript!");\n\nfunction saluta(nome) {\n    return `Ciao, ${nome}!`;\n}\n\nconsole.log(saluta("Mondo"));', showPreview: false },
+            python: { ext: '.py', defaultCode: '# Codice Python\nprint("Ciao dal Python!")\n\ndef saluta(nome):\n    return f"Ciao, {nome}!"\n\nprint(saluta("Mondo"))', showPreview: false },
+            java: { ext: '.java', defaultCode: '// Codice Java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println("Ciao dal Java!");\n    }\n}', showPreview: false },
+            cpp: { ext: '.cpp', defaultCode: '// Codice C++\n#include <iostream>\n\nint main() {\n    std::cout << "Ciao dal C++!" << std::endl;\n    return 0;\n}', showPreview: false },
+            c: { ext: '.c', defaultCode: '// Codice C\n#include <stdio.h>\n\nint main() {\n    printf("Ciao dal C!\\n");\n    return 0;\n}', showPreview: false },
+            php: { ext: '.php', defaultCode: '<?php\n// Codice PHP\necho "Ciao dal PHP!";\n\nfunction saluta($nome) {\n    return "Ciao, $nome!";\n}\n\necho saluta("Mondo");\n?>', showPreview: false },
+            ruby: { ext: '.rb', defaultCode: '# Codice Ruby\nputs "Ciao dal Ruby!"\n\ndef saluta(nome)\n    "Ciao, #{nome}!"\nend\n\nputs saluta("Mondo")', showPreview: false },
+            sql: { ext: '.sql', defaultCode: '-- Query SQL\nSELECT * FROM utenti WHERE attivo = 1;\n\nINSERT INTO utenti (nome, email) VALUES (\'Mario\', \'mario@email.com\');', showPreview: false },
+            json: { ext: '.json', defaultCode: '{\n    "nome": "Esempio",\n    "versione": "1.0",\n    "linguaggio": "JSON",\n    "attivo": true\n}', showPreview: false },
+            xml: { ext: '.xml', defaultCode: '<?xml version="1.0" encoding="UTF-8"?>\n<documento>\n    <titolo>Esempio XML</titolo>\n    <contenuto>Questo è un esempio di documento XML.</contenuto>\n</documento>', showPreview: false }
+        };
+
+        function updatePreview() {
+            const code = editor.value;
+            const lang = languageSelect.value;
+
+            if (languageConfig[lang].showPreview) {
+                preview.style.display = 'block';
+                codeOutput.style.display = 'none';
+                const previewDoc = preview.contentDocument || preview.contentWindow.document;
+                previewDoc.open();
+                previewDoc.write(code);
+                previewDoc.close();
+            } else {
+                preview.style.display = 'none';
+                codeOutput.style.display = 'block';
+                codeOutput.textContent = code;
+            }
+        }
+
+        editor.addEventListener('input', updatePreview);
+
+        languageSelect.addEventListener('change', function() {
+            const lang = this.value;
+            const config = languageConfig[lang];
+            editor.value = config.defaultCode;
+            updatePreview();
+        });
+
+        copyBtn.addEventListener('click', function() {
+            editor.select();
+            document.execCommand('copy');
+            
+            const originalText = this.textContent;
+            this.textContent = 'Copiato!';
+            setTimeout(() => {
+                this.textContent = originalText;
+            }, 2000);
+        });
+
+        saveBtn.addEventListener('click', function() {
+            const code = editor.value;
+            const lang = languageSelect.value;
+            const ext = languageConfig[lang].ext;
+            const filename = 'codice' + ext;
+            
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        updatePreview();
+    </script>
+</body>
+</html>
